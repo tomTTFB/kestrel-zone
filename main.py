@@ -6,20 +6,40 @@ ALT_ON = "\x1b[?1049h"
 ALT_OFF = "\x1b[?1049l"
 HIDE_CURSOR = "\x1b[?25l"
 SHOW_CURSOR = "\x1b[?25h"
-CLEAR = "\x1b[2J\x1b[h"
+CLEAR = "\x1b[2J\x1b[H"
 
 class DevServer(asyncssh.SSHServer):
     def begin_auth(self, username):
         return False
 
+def frame(width, height):
+    out = [CLEAR]
+
+    out.append("┌" + "─" * (width - 2) + "┐")
+
+    for row in range(2, height):
+        out.append(f"\x1b[{row};1H│")
+        out.append(f"\x1b[{row};{width}H│")
+
+    out.append(f"\x1b[{height};1H└" + "─" * (width - 2) + "┘")
+
+    title = " KESTREL ZONE "
+    out.append(f"\x1b[1;{(width - len(title)) // 2 + 1}H{title}")
+
+    return "".join(out)
+
 async def handle(process):
-    process.stdout.write(ALT_ON + HIDE_CURSOR + CLEAR)
-    process.stdout.write("Welcome to Kestrel Zone\r\n")
-    process.stdout.write("Press q to quit\r\n")
+    width, height, _, _ = process.term_size
+    process.stdout.write(ALT_ON + HIDE_CURSOR + frame(width, height))
 
     try:
         while True:
-            key = await process.stdin.read(1)
+            try:
+                key = await process.stdin.read(1)
+            except asyncssh.TerminalSizeChanged as e:
+                process.stdout.write(frame(e.width, e.height))
+                continue
+
             if key == "q" or key == "":
                 break
     finally:
