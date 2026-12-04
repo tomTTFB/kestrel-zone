@@ -1,0 +1,56 @@
+# useful codes
+ALT_ON = "\x1b[?1049h"
+ALT_OFF = "\x1b[?1049l"
+HIDE_CURSOR = "\x1b[?25l"
+SHOW_CURSOR = "\x1b[?25h"
+CLEAR = "\x1b[2J\x1b[H"
+WRAP_OFF = "\x1b[?7l"
+WRAP_ON = "\x1b[?7h"
+SYNC_START = "\x1b[?2026h"
+SYNC_END = "\x1b[?2026l"
+
+MIN_WIDTH = 140
+MIN_HEIGHT = 30
+
+def frame(width, height):
+    if width < MIN_WIDTH or height < MIN_HEIGHT:
+        return screen_too_small(width, height)
+
+    out = [SYNC_START, CLEAR]
+
+    left = 22
+    right = 28
+    middle = width - left - right
+
+    box(out, 1, 1, left, height, "RAID")
+    box(out, left + 1, 1, middle, height, "PORT 22")
+
+    half = height // 2
+    box(out, left + middle + 1, 1, right, half, "ACTIONS")
+    box(out, left + middle + 1, half + 1, right, height - half, "RADIO")
+
+    out.append(SYNC_END)
+    return "".join(out)
+
+def move_cursor(row, column):
+    return f"\x1b[{row};{column}H"
+
+def box(out, column, row, width, height, title=""):
+    out.append(move_cursor(row, column) + "┌" + "─" * (width - 2) + "┐")
+
+    for i in range(row + 1, row + height - 1):
+        out.append(move_cursor(i, column) + "│")
+        out.append(move_cursor(i, column + width - 1) + "│")
+
+    out.append(move_cursor(row + height - 1, column) + "└" + "─" * (width - 2) + "┘")
+
+    if title:
+        out.append(move_cursor(row, column + 2) + f" {title} ")
+
+def screen_too_small(width, height):
+    out = [CLEAR]
+
+    out.append(move_cursor(height // 2, 2) + "Terminal too small")
+    out.append(move_cursor(height // 2 + 1, 2) + f"Need {MIN_WIDTH}x{MIN_HEIGHT}, you have {width}x{height}")
+
+    return "".join(out)

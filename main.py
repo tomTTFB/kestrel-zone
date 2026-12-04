@@ -1,32 +1,11 @@
 import asyncio
 import asyncssh
 
-# useful codes
-ALT_ON = "\x1b[?1049h"
-ALT_OFF = "\x1b[?1049l"
-HIDE_CURSOR = "\x1b[?25l"
-SHOW_CURSOR = "\x1b[?25h"
-CLEAR = "\x1b[2J\x1b[H"
+from screen import *
 
 class DevServer(asyncssh.SSHServer):
     def begin_auth(self, username):
         return False
-
-def frame(width, height):
-    out = [CLEAR]
-
-    out.append("┌" + "─" * (width - 2) + "┐")
-
-    for row in range(2, height):
-        out.append(f"\x1b[{row};1H│")
-        out.append(f"\x1b[{row};{width}H│")
-
-    out.append(f"\x1b[{height};1H└" + "─" * (width - 2) + "┘")
-
-    title = " KESTREL ZONE "
-    out.append(f"\x1b[1;{(width - len(title)) // 2 + 1}H{title}")
-
-    return "".join(out)
 
 async def handle(process):
     width, height, _, _ = process.term_size
