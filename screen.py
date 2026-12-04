@@ -12,22 +12,31 @@ SYNC_END = "\x1b[?2026l"
 MIN_WIDTH = 140
 MIN_HEIGHT = 30
 
-def frame(width, height):
+LEFT_WIDTH = 22
+RIGHT_WIDTH = 28
+
+def frame(width, height, player, game_map):
     if width < MIN_WIDTH or height < MIN_HEIGHT:
         return screen_too_small(width, height)
 
     out = [SYNC_START, CLEAR]
 
-    left = 22
-    right = 28
-    middle = width - left - right
+    middle = width - LEFT_WIDTH - RIGHT_WIDTH
 
-    box(out, 1, 1, left, height, "RAID")
-    box(out, left + 1, 1, middle, height, "PORT 22")
+    box(out, 1, 1, LEFT_WIDTH, height, "RAID")
+    box(out, LEFT_WIDTH + 1, 1, middle, height, "PORT 22")
 
     half = height // 2
-    box(out, left + middle + 1, 1, right, half, "ACTIONS")
-    box(out, left + middle + 1, half + 1, right, height - half, "RADIO")
+    box(out, LEFT_WIDTH + middle + 1, 1, RIGHT_WIDTH, half, "ACTIONS")
+    box(out, LEFT_WIDTH + middle + 1, half + 1, RIGHT_WIDTH, height - half, "RADIO")
+
+    inner_width, inner_height = game_area(width, height)
+
+    for y, row in enumerate(game_map[:inner_height]):
+        out.append(move_cursor(2 + y, LEFT_WIDTH + 2) + row[:inner_width])
+
+    x, y = player
+    out.append(move_cursor(2 + y, LEFT_WIDTH + 2 + x) + "@")
 
     out.append(SYNC_END)
     return "".join(out)
@@ -54,3 +63,9 @@ def screen_too_small(width, height):
     out.append(move_cursor(height // 2 + 1, 2) + f"Need {MIN_WIDTH}x{MIN_HEIGHT}, you have {width}x{height}")
 
     return "".join(out)
+
+def game_area(width, height):
+    inner_width = width - LEFT_WIDTH - RIGHT_WIDTH - 2
+    inner_height = height - 2
+    return inner_width, inner_height
+
