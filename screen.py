@@ -15,6 +15,9 @@ MIN_HEIGHT = 30
 LEFT_WIDTH = 22
 RIGHT_WIDTH = 28
 
+# how many characters wide each map tile is
+TILE_WIDTH = 2
+
 def frame(width, height, player, game_map):
     if width < MIN_WIDTH or height < MIN_HEIGHT:
         return screen_too_small(width, height)
@@ -32,11 +35,32 @@ def frame(width, height, player, game_map):
 
     inner_width, inner_height = game_area(width, height)
 
-    for y, row in enumerate(game_map[:inner_height]):
-        out.append(move_cursor(2 + y, LEFT_WIDTH + 2) + row[:inner_width])
+    view_width = inner_width // TILE_WIDTH
+    view_height = inner_height
 
-    x, y = player
-    out.append(move_cursor(2 + y, LEFT_WIDTH + 2 + x) + "@")
+    player_x, player_y = player
+    cam_x = player_x - view_width // 2
+    cam_y = player_y - view_height // 2
+
+    for screen_y in range(view_height):
+        map_y = cam_y + screen_y
+        line = ""
+
+        for screen_x in range(view_width):
+            map_x = cam_x + screen_x
+
+            if 0 <= map_y < len(game_map) and 0 <= map_x < len(game_map[map_y]):
+                tile = game_map[map_y][map_x]
+            else:
+                tile = " "
+
+            line += tile * TILE_WIDTH
+
+        out.append(move_cursor(2 + screen_y, LEFT_WIDTH + 2) + line)
+
+    screen_x = (player_x - cam_x) * TILE_WIDTH
+    screen_y = player_y - cam_y
+    out.append(move_cursor(2 + screen_y, LEFT_WIDTH + 2 + screen_x) + "@" + " " * (TILE_WIDTH - 1))
 
     out.append(SYNC_END)
     return "".join(out)
