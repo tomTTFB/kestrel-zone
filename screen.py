@@ -1,4 +1,4 @@
-from world import TILESET, GROUND
+from world import *
 from colours import *
 
 # useful codes
@@ -20,6 +20,9 @@ RIGHT_WIDTH = 28
 
 # how many characters wide each map tile is
 TILE_WIDTH = 2
+
+# how far you can see
+VISION_RADIUS = 8
 
 def frame(width, height, player, game_map):
     if width < MIN_WIDTH or height < MIN_HEIGHT:
@@ -54,8 +57,14 @@ def frame(width, height, player, game_map):
 
             if 0 <= map_y < len(game_map) and 0 <= map_x < len(game_map[map_y]):
                 character = game_map[map_y][map_x]
-                text, colour = TILESET.get(character, (character, ""))
-                line += colour + text * TILE_WIDTH + RESET
+                text, fg, bg = TILESET.get(character, (character, None, None))
+
+                diff_x = map_x - player_x
+                diff_y = map_y - player_y
+                in_range = diff_x * diff_x + diff_y * diff_y <= VISION_RADIUS * VISION_RADIUS
+                lit = in_range and vision_check(game_map, map_x, map_y, player_x, player_y)
+
+                line += tile_style(fg, bg, lit) + text * TILE_WIDTH + RESET
             else:
                 line += " " * TILE_WIDTH
 
@@ -63,7 +72,7 @@ def frame(width, height, player, game_map):
 
     screen_x = (player_x - cam_x) * TILE_WIDTH
     screen_y = player_y - cam_y
-    out.append(move_cursor(2 + screen_y, LEFT_WIDTH + 2 + screen_x) + GROUND + fg_colour(240, 220, 80) + "@" + " " * (TILE_WIDTH - 1) + RESET)
+    out.append(move_cursor(2 + screen_y, LEFT_WIDTH + 2 + screen_x) + bg_colour(*GROUND) + fg_colour(240, 220, 80) + "@" + " " * (TILE_WIDTH - 1) + RESET)
 
     out.append(SYNC_END)
     return "".join(out)
