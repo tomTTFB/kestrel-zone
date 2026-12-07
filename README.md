@@ -24,13 +24,13 @@ Get in, grab what you can and get out.
 - [x] Map loading from text files
 - [x] Player movement and collision
 - [x] Camera that follows the player
-- [ ] Colour support
+- [x] Colour support
 - [ ] Diff rendering
 - [ ] Mouse support
 
 ### Vision
-- [ ] Vision radius
-- [ ] Line of sight, walls and containers block view
+- [x] Vision radius
+- [x] Line of sight, walls and containers block view
 - [ ] Only show enemies and loot that are in sight
 
 ### Port 22

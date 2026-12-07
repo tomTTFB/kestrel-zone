@@ -22,7 +22,7 @@ RIGHT_WIDTH = 28
 TILE_WIDTH = 2
 
 # how far you can see
-VISION_RADIUS = 8
+VISION_RADIUS = 24
 
 def frame(width, height, player, game_map):
     if width < MIN_WIDTH or height < MIN_HEIGHT:
@@ -33,6 +33,8 @@ def frame(width, height, player, game_map):
     middle = width - LEFT_WIDTH - RIGHT_WIDTH
 
     box(out, 1, 1, LEFT_WIDTH, height, "RAID")
+    raid_pane(out, player)
+
     box(out, LEFT_WIDTH + 1, 1, middle, height, "PORT 22")
 
     half = height // 2
@@ -104,3 +106,19 @@ def game_area(width, height):
     inner_width = width - LEFT_WIDTH - RIGHT_WIDTH - 2
     inner_height = height - 2
     return inner_width, inner_height
+
+# Pane Functions
+def raid_pane(out, player):
+    player_x, player_y = player
+
+    pos_line = f"POS   {player_x}, {player_y}"
+    lines = [
+        "OPERATOR",
+        "Talon Group",
+        "",
+        pos_line,
+        "HP   100"
+    ]
+
+    for i, text in enumerate(lines):
+        out.append(move_cursor(3 + i, 3) + text)
