@@ -1,3 +1,6 @@
+from world import TILESET, GROUND
+from colours import *
+
 # useful codes
 ALT_ON = "\x1b[?1049h"
 ALT_OFF = "\x1b[?1049l"
@@ -50,17 +53,17 @@ def frame(width, height, player, game_map):
             map_x = cam_x + screen_x
 
             if 0 <= map_y < len(game_map) and 0 <= map_x < len(game_map[map_y]):
-                tile = game_map[map_y][map_x]
+                character = game_map[map_y][map_x]
+                text, colour = TILESET.get(character, (character, ""))
+                line += colour + text * TILE_WIDTH + RESET
             else:
-                tile = " "
-
-            line += tile * TILE_WIDTH
+                line += " " * TILE_WIDTH
 
         out.append(move_cursor(2 + screen_y, LEFT_WIDTH + 2) + line)
 
     screen_x = (player_x - cam_x) * TILE_WIDTH
     screen_y = player_y - cam_y
-    out.append(move_cursor(2 + screen_y, LEFT_WIDTH + 2 + screen_x) + "@" + " " * (TILE_WIDTH - 1))
+    out.append(move_cursor(2 + screen_y, LEFT_WIDTH + 2 + screen_x) + GROUND + fg_colour(240, 220, 80) + "@" + " " * (TILE_WIDTH - 1) + RESET)
 
     out.append(SYNC_END)
     return "".join(out)
@@ -92,4 +95,3 @@ def game_area(width, height):
     inner_width = width - LEFT_WIDTH - RIGHT_WIDTH - 2
     inner_height = height - 2
     return inner_width, inner_height
-
